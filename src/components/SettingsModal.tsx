@@ -12,7 +12,8 @@ import {
   Server,
   Loader2,
   AlertCircle,
-  RefreshCw
+  RefreshCw,
+  Sparkles
 } from 'lucide-react';
 import { User } from 'firebase/auth';
 import {
@@ -439,6 +440,39 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                   Sign in with Google (Optional)
                 </button>
               )}
+            </div>
+          </div>
+
+          {/* Section: Falling Letters Screensaver */}
+          <div className="p-4 rounded-2xl bg-slate-950/70 border border-slate-800 text-xs text-slate-400 space-y-3">
+            <div className="flex items-center justify-between">
+              <div className="flex items-center gap-2 text-slate-200 font-semibold">
+                <Sparkles className="w-4 h-4 text-[#FF6400]" />
+                <span>Falling Letters Screensaver</span>
+              </div>
+              <span className="text-[11px] px-2 py-0.5 rounded-full font-medium bg-emerald-950/80 text-emerald-400 border border-emerald-800/80">
+                Active (60s Idle)
+              </span>
+            </div>
+            <p className="leading-relaxed">
+              When inactive, letters cascade down with physics gravity. Moving the mouse, tapping, or pressing any key smoothly snaps them back into place.
+            </p>
+            <div className="flex items-center gap-2 pt-1">
+              <button
+                type="button"
+                onClick={() => {
+                  onClose();
+                  setTimeout(() => {
+                    window.dispatchEvent(new CustomEvent('refumo_trigger_screensaver'));
+                  }, 250);
+                }}
+                className="px-3.5 py-1.5 bg-slate-800 hover:bg-[#FF6400] text-slate-200 hover:text-white text-xs font-semibold rounded-xl border border-slate-700 transition flex items-center gap-1.5 shadow-sm"
+              >
+                <span>Preview Screensaver Now</span>
+              </button>
+              <span className="text-[11px] text-slate-500">
+                or press <kbd className="px-1.5 py-0.5 rounded bg-slate-800 text-slate-300 font-mono text-[10px] border border-slate-700">Ctrl+Alt+S</kbd>
+              </span>
             </div>
           </div>
 

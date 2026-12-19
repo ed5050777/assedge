@@ -6,6 +6,7 @@ import { AssetCard } from './components/AssetCard';
 import { SettingsModal } from './components/SettingsModal';
 import { OfflineBanner } from './components/OfflineBanner';
 import { SplashScreen, shouldShowSplashScreen, resetSplashScreenSession } from './components/SplashScreen';
+import { FallingLettersScreenSaver } from './components/FallingLettersScreenSaver';
 import { AssetRecord, SortMode, HermesDeliveryStatus, AssetUpdatePayload, AssetRecordData } from './types';
 import { sortRecords } from './lib/sheets';
 import {
@@ -537,6 +538,9 @@ export default function App() {
           setHasHermesToken(Boolean(token));
         }}
       />
+
+      {/* Falling Letters Screensaver on idle */}
+      <FallingLettersScreenSaver />
     </div>
   );
 }
