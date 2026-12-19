@@ -5,6 +5,7 @@ import { SearchBar } from './components/SearchBar';
 import { AssetCard } from './components/AssetCard';
 import { SettingsModal } from './components/SettingsModal';
 import { OfflineBanner } from './components/OfflineBanner';
+import { SplashScreen, shouldShowSplashScreen, resetSplashScreenSession } from './components/SplashScreen';
 import { AssetRecord, SortMode, HermesDeliveryStatus, AssetUpdatePayload, AssetRecordData } from './types';
 import { sortRecords } from './lib/sheets';
 import {
@@ -38,6 +39,7 @@ import {
 const DRAFTS_KEY = 'refumo_instruction_drafts_v1';
 
 export default function App() {
+  const [showSplash, setShowSplash] = useState<boolean>(() => shouldShowSplashScreen());
   const [user, setUser] = useState<User | null>(null);
   const [googleToken, setGoogleTokenState] = useState<string | null>(() => getAccessToken());
   const [records, setRecords] = useState<AssetRecord[]>([]);
@@ -225,6 +227,7 @@ export default function App() {
     await logout();
     setUser(null);
     setGoogleTokenState(null);
+    resetSplashScreenSession();
   };
 
   // Toggle card expansion
@@ -368,6 +371,9 @@ export default function App() {
 
   return (
     <div className="min-h-screen bg-slate-950 text-slate-100 flex flex-col font-sans pb-16 selection:bg-orange-500 selection:text-white">
+      {/* Animated Splash Screen Overlay */}
+      {showSplash && <SplashScreen onComplete={() => setShowSplash(false)} />}
+
       {/* Offline banner */}
       <OfflineBanner onReconnect={handleRefresh} />
 
