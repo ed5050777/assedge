@@ -28,7 +28,13 @@ import {
   Bell
 } from 'lucide-react';
 import { AssetRecord, HermesDeliveryStatus, AssetUpdatePayload } from '../types';
-import { orderedDetailEntries, detailDisplay, formatAssetDate } from '../lib/sheets';
+import {
+  orderedDetailEntries,
+  detailDisplay,
+  formatAssetDate,
+  formatAssetDateOnly,
+  toInputDateValue
+} from '../lib/sheets';
 
 interface AssetCardProps {
   record: AssetRecord;
@@ -70,6 +76,9 @@ export const AssetCard: React.FC<AssetCardProps> = ({
   const [editDescription, setEditDescription] = useState(record.data.description || '');
   const [editComment, setEditComment] = useState(record.data.comment || '');
   const [editObjective, setEditObjective] = useState(record.data.objective || '');
+  const [editReminderTime, setEditReminderTime] = useState(
+    toInputDateValue(record.data.reminder_time)
+  );
 
   const [isSaving, setIsSaving] = useState(false);
   const [saveError, setSaveError] = useState<string | null>(null);
@@ -107,6 +116,7 @@ export const AssetCard: React.FC<AssetCardProps> = ({
       setEditDescription(record.data.description || '');
       setEditComment(record.data.comment || '');
       setEditObjective(record.data.objective || '');
+      setEditReminderTime(toInputDateValue(record.data.reminder_time));
       setSaveError(null);
       setSaveSuccess(null);
       if (!isOpen) {
@@ -141,6 +151,7 @@ export const AssetCard: React.FC<AssetCardProps> = ({
         description: editDescription.trim(),
         comment: editComment.trim(),
         objective: editObjective.trim(),
+        reminder_time: editReminderTime ? `${editReminderTime}T00:00:00Z` : null,
       });
 
       setSaveSuccess('Saved successfully to PostgreSQL database!');
@@ -262,11 +273,14 @@ export const AssetCard: React.FC<AssetCardProps> = ({
                 </span>
               )}
 
-              {/* Reminder Time badge next to modified_ts */}
+              {/* Reminder Date badge next to modified_ts */}
               {record.data.reminder_time && (
-                <span className="text-[11px] text-amber-300 flex items-center gap-1 bg-amber-950/70 px-2 py-0.5 rounded-full border border-amber-800/70">
+                <span
+                  className="text-[11px] text-amber-300 flex items-center gap-1 bg-amber-950/70 px-2 py-0.5 rounded-full border border-amber-800/70"
+                  title="Reminder Date"
+                >
                   <Bell className="w-3 h-3 text-amber-400" />
-                  <span>{formatAssetDate(record.data.reminder_time)}</span>
+                  <span>{formatAssetDateOnly(record.data.reminder_time)}</span>
                 </span>
               )}
             </div>
@@ -405,7 +419,7 @@ export const AssetCard: React.FC<AssetCardProps> = ({
               </div>
 
               {/* Form Grid */}
-              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
                 {/* Price */}
                 <div>
                   <label className="block text-[11px] font-semibold uppercase tracking-wider text-slate-300 mb-1">
@@ -479,6 +493,32 @@ export const AssetCard: React.FC<AssetCardProps> = ({
                     <option value="Low">Low</option>
                     <option value="Urgent">Urgent</option>
                   </select>
+                </div>
+
+                {/* Reminder Date */}
+                <div>
+                  <div className="flex items-center justify-between mb-1">
+                    <label className="block text-[11px] font-semibold uppercase tracking-wider text-amber-300 flex items-center gap-1">
+                      <Bell className="w-3 h-3 text-amber-400" />
+                      <span>Reminder Date</span>
+                    </label>
+                    {editReminderTime && (
+                      <button
+                        type="button"
+                        onClick={() => setEditReminderTime('')}
+                        className="text-[10px] text-slate-400 hover:text-amber-300 transition"
+                        title="Clear reminder date"
+                      >
+                        Clear
+                      </button>
+                    )}
+                  </div>
+                  <input
+                    type="date"
+                    value={editReminderTime}
+                    onChange={(e) => setEditReminderTime(e.target.value)}
+                    className="w-full px-3 py-2 bg-slate-950/90 border border-slate-700 focus:border-[#FF6400] rounded-xl text-white text-xs outline-none transition [color-scheme:dark]"
+                  />
                 </div>
               </div>
 
@@ -742,8 +782,8 @@ export const AssetCard: React.FC<AssetCardProps> = ({
                 <div className="pt-2.5 border-t border-slate-800/80 flex items-center gap-2 text-xs">
                   <div className="flex items-center gap-1.5 text-amber-300">
                     <Bell className="w-3.5 h-3.5 text-amber-400 flex-shrink-0" />
-                    <span className="text-slate-400">Reminder Time:</span>
-                    <span className="font-semibold text-amber-200">{formatAssetDate(record.data.reminder_time)}</span>
+                    <span className="text-slate-400">Reminder Date:</span>
+                    <span className="font-semibold text-amber-200">{formatAssetDateOnly(record.data.reminder_time)}</span>
                   </div>
                 </div>
               )}

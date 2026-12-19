@@ -99,6 +99,40 @@ const dtfMadrid = new Intl.DateTimeFormat('en-GB', {
   timeZone: 'Europe/Madrid',
 });
 
+const dtfDateOnly = new Intl.DateTimeFormat('en-GB', {
+  day: '2-digit',
+  month: 'short',
+  year: 'numeric',
+  timeZone: 'UTC',
+});
+
+/**
+ * Format timestamp as date only (e.g. "10 Jan 2027"), omitting hours/minutes/seconds.
+ */
+export function formatAssetDateOnly(value: any): string {
+  const raw = String(value ?? '').trim();
+  if (!raw) return '';
+  let date: Date;
+  const isoMatch = raw.match(/^(\d{4})-(\d{1,2})-(\d{1,2})/);
+  if (isoMatch) {
+    const [, y, m, d] = isoMatch;
+    date = new Date(Date.UTC(+y, +m - 1, +d));
+  } else {
+    date = new Date(raw);
+  }
+  if (Number.isNaN(date.getTime())) return raw;
+  return dtfDateOnly.format(date);
+}
+
+/**
+ * Extract YYYY-MM-DD from an ISO string for HTML <input type="date" />
+ */
+export function toInputDateValue(val: any): string {
+  if (!val) return '';
+  const match = String(val).match(/^(\d{4}-\d{2}-\d{2})/);
+  return match ? match[1] : '';
+}
+
 export function formatAssetDate(value: any): string {
   const raw = String(value ?? '').trim();
   if (!raw) return '';
@@ -183,13 +217,18 @@ export const HIDDEN_DETAIL_FIELDS = new Set([
 export function detailDisplay(key: string, value: any): { label: string; value: string } {
   const labels: Record<string, string> = {
     created_at: 'Created at',
-    reminder_time: 'Reminder time',
+    reminder_time: 'Reminder date',
     modified_ts: 'Modified at',
     reminder_starts: 'Reminder starts',
   };
+  const isDateOnly = key === 'reminder_time' || key === 'reminder_starts';
   return {
     label: labels[key] || key.replaceAll('_', ' '),
-    value: labels[key] ? formatAssetDate(value) : String(value ?? ''),
+    value: isDateOnly
+      ? formatAssetDateOnly(value)
+      : labels[key]
+        ? formatAssetDate(value)
+        : String(value ?? ''),
   };
 }
 
