@@ -9,7 +9,7 @@ export const SQL_BASE_URL_KEY = 'refumo_sql_base_url_v1';
 export const SQL_TOKEN_KEY = 'refumo_sql_token_v1';
 
 export const ASSET_SELECT_FIELDS =
-  'asset_id,name,type,status,priority,price,currency,address,description,short_description,objective,comment,leader,team,tags,modified_ts,created_at,starred,folder,opener,memo,link';
+  'asset_id,name,type,status,priority,price,currency,address,description,short_description,objective,comment,leader,team,tags,modified_ts,created_at,starred,folder,opener,memo,link,reminder_time,reminder_starts';
 
 /**
  * Returns a validated base URL for PostgreSQL PostgREST API.
