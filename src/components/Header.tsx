@@ -1,5 +1,5 @@
 import React from 'react';
-import { RefreshCw, Settings, Database, LogOut, CheckCircle2, AlertCircle, Server } from 'lucide-react';
+import { RefreshCw, Settings, Database, LogOut, CheckCircle2, AlertCircle, Server, Heart } from 'lucide-react';
 import { User } from 'firebase/auth';
 import { PWAInstallButton } from './PWAInstallButton';
 
@@ -38,9 +38,17 @@ export const Header: React.FC<HeaderProps> = ({
                 alt="REFUMO Logo"
                 className="w-10 h-10 sm:w-12 sm:h-12 object-contain"
               />
-              <span className="absolute -bottom-1 -right-1 flex h-3 w-3">
-                <span className={`animate-ping absolute inline-flex h-full w-full rounded-full opacity-75 ${isLiveMode ? 'bg-emerald-400' : 'bg-orange-400'}`} />
-                <span className={`relative inline-flex rounded-full h-3 w-3 ${isLiveMode ? 'bg-emerald-500' : 'bg-orange-500'}`} />
+              <span
+                className="absolute -bottom-1 -right-1 flex items-center justify-center"
+                title={isLiveMode ? 'PostgreSQL Live Connected' : 'Demo Mode'}
+              >
+                <Heart
+                  className={`w-3.5 h-3.5 sm:w-4 sm:h-4 animate-heartbeat ${
+                    isLiveMode
+                      ? 'text-emerald-400 fill-emerald-500 drop-shadow-[0_0_6px_rgba(16,185,129,0.85)]'
+                      : 'text-orange-400 fill-orange-500 drop-shadow-[0_0_6px_rgba(249,115,22,0.85)]'
+                  }`}
+                />
               </span>
             </div>
 
