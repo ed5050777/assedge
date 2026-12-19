@@ -251,6 +251,21 @@ export const FallingLettersScreenSaver: React.FC = () => {
       }
     }
 
+    // Sort particles in natural reading order (top-to-bottom, left-to-right) so they drop letter by letter
+    particles.sort((a, b) => {
+      const yDiff = a.origY - b.origY;
+      if (Math.abs(yDiff) > 16) {
+        return yDiff;
+      }
+      return a.origX - b.origX;
+    });
+
+    // Assign sequential letter-by-letter delay (distinct interval for each consecutive letter)
+    const letterIntervalMs = Math.max(18, Math.min(32, Math.floor(6500 / Math.max(particles.length, 1))));
+    particles.forEach((p, idx) => {
+      p.delay = idx * letterIntervalMs;
+    });
+
     particlesRef.current = particles;
     phaseRef.current = 'falling';
     startTimeRef.current = Date.now();
@@ -305,9 +320,20 @@ export const FallingLettersScreenSaver: React.FC = () => {
               p.vx = -Math.abs(p.vx) * 0.6;
             }
           } else {
-            // Gentle pre-drop tremor
-            const tremor = Math.sin((elapsed + i * 30) * 0.08) * 0.8;
-            p.x = p.origX + tremor;
+            // Before this letter's turn to drop:
+            const timeUntilDrop = p.delay - elapsed;
+            if (timeUntilDrop < 80) {
+              // Quick tactile wobble right before detaching
+              const wobble = Math.sin((80 - timeUntilDrop) * 0.28) * 1.4;
+              p.x = p.origX + wobble;
+              p.y = p.origY + Math.abs(wobble) * 0.5;
+              p.rotation = wobble * 0.04;
+            } else {
+              // Pinned cleanly in its original text position
+              p.x = p.origX;
+              p.y = p.origY;
+              p.rotation = 0;
+            }
           }
         } else if (phase === 'fixing') {
           // Smooth spring physics pulling each letter back into place
