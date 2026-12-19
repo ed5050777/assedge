@@ -24,7 +24,8 @@ import {
   DollarSign,
   Save,
   Loader2,
-  X
+  X,
+  Bell
 } from 'lucide-react';
 import { AssetRecord, HermesDeliveryStatus, AssetUpdatePayload } from '../types';
 import { orderedDetailEntries, detailDisplay, formatAssetDate } from '../lib/sheets';
@@ -213,7 +214,13 @@ export const AssetCard: React.FC<AssetCardProps> = ({
         className="p-4 sm:p-5 cursor-pointer select-none space-y-2.5"
       >
         <div className="flex items-start justify-between gap-3">
-          <div className="min-w-0 flex-1 space-y-1">
+          <div className="min-w-0 flex-1 space-y-2">
+            {/* 1. Asset Name at the top */}
+            <h3 className="text-base sm:text-lg font-bold text-white tracking-tight leading-snug break-words">
+              {assetName}
+            </h3>
+
+            {/* 2. Badges Row */}
             <div className="flex flex-wrap items-center gap-2">
               <span className="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-orange-950/70 text-[#FF8533] border border-[#FF6400]/40">
                 {assetType}
@@ -255,32 +262,41 @@ export const AssetCard: React.FC<AssetCardProps> = ({
                 </span>
               )}
 
-              {/* Tags badges whenever there is a value */}
-              {tagsList.map((tag, idx) => (
-                <button
-                  type="button"
-                  key={`tag-badge-${idx}`}
-                  onClick={(e) => {
-                    e.stopPropagation();
-                    onSelectTag?.(tag);
-                  }}
-                  title={`Filter by tag: ${tag}`}
-                  className="inline-flex items-center gap-1 text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-[#FF6400]/15 text-[#FF8533] border border-[#FF6400]/30 hover:bg-[#FF6400]/30 hover:border-[#FF6400]/60 transition shadow-xs cursor-pointer"
-                >
-                  <Tag className="w-3 h-3 text-[#FF6400] flex-shrink-0" />
-                  <span>{tag}</span>
-                </button>
-              ))}
+              {/* Reminder Time badge next to modified_ts */}
+              {record.data.reminder_time && (
+                <span className="text-[11px] text-amber-300 flex items-center gap-1 bg-amber-950/70 px-2 py-0.5 rounded-full border border-amber-800/70">
+                  <Bell className="w-3 h-3 text-amber-400" />
+                  <span>{formatAssetDate(record.data.reminder_time)}</span>
+                </span>
+              )}
             </div>
 
-            <h3 className="text-base sm:text-lg font-bold text-white tracking-tight leading-snug break-words">
-              {assetName}
-            </h3>
-
+            {/* 3. Address */}
             {record.data.address && (
               <div className="flex items-center gap-1.5 text-xs text-slate-400 break-words">
                 <MapPin className="w-3.5 h-3.5 text-orange-400 flex-shrink-0" />
                 <span>{record.data.address}</span>
+              </div>
+            )}
+
+            {/* 4. Tags below address */}
+            {tagsList.length > 0 && (
+              <div className="flex flex-wrap items-center gap-1.5 pt-0.5">
+                {tagsList.map((tag, idx) => (
+                  <button
+                    type="button"
+                    key={`tag-badge-${idx}`}
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      onSelectTag?.(tag);
+                    }}
+                    title={`Filter by tag: ${tag}`}
+                    className="inline-flex items-center gap-1 text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-[#FF6400]/15 text-[#FF8533] border border-[#FF6400]/30 hover:bg-[#FF6400]/30 hover:border-[#FF6400]/60 transition shadow-xs cursor-pointer"
+                  >
+                    <Tag className="w-3 h-3 text-[#FF6400] flex-shrink-0" />
+                    <span>{tag}</span>
+                  </button>
+                ))}
               </div>
             )}
           </div>
@@ -686,8 +702,8 @@ export const AssetCard: React.FC<AssetCardProps> = ({
             </div>
           )}
 
-          {/* Description, Objective, Comment & Team Summary */}
-          {(record.data.description || record.data.objective || record.data.comment || record.data.leader || record.data.team) && (
+          {/* Description, Objective, Comment, Reminder & Team Summary */}
+          {(record.data.description || record.data.objective || record.data.comment || record.data.leader || record.data.team || record.data.reminder_time) && (
             <div className="bg-slate-900 border border-slate-800 rounded-xl p-4 space-y-3.5">
               {record.data.description && (
                 <div>
@@ -719,6 +735,16 @@ export const AssetCard: React.FC<AssetCardProps> = ({
                   <p className="text-xs sm:text-sm text-slate-300 leading-relaxed whitespace-pre-wrap">
                     {record.data.comment}
                   </p>
+                </div>
+              )}
+
+              {record.data.reminder_time && (
+                <div className="pt-2.5 border-t border-slate-800/80 flex items-center gap-2 text-xs">
+                  <div className="flex items-center gap-1.5 text-amber-300">
+                    <Bell className="w-3.5 h-3.5 text-amber-400 flex-shrink-0" />
+                    <span className="text-slate-400">Reminder Time:</span>
+                    <span className="font-semibold text-amber-200">{formatAssetDate(record.data.reminder_time)}</span>
+                  </div>
                 </div>
               )}
 
