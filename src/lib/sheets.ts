@@ -186,6 +186,7 @@ export const HIDDEN_DETAIL_FIELDS = new Set([
   'asset_id',
   'name',
   'type',
+  'currency',
   'description',
   'short_description',
   'short description',

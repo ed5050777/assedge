@@ -69,7 +69,6 @@ export const AssetCard: React.FC<AssetCardProps> = ({
   // Edit Mode state
   const [isEditing, setIsEditing] = useState(false);
   const [editPrice, setEditPrice] = useState(record.data.price || '');
-  const [editCurrency, setEditCurrency] = useState(record.data.currency || '');
   const [editTags, setEditTags] = useState(record.data.tags || '');
   const [editStatus, setEditStatus] = useState(record.data.status || '');
   const [editPriority, setEditPriority] = useState(record.data.priority || '');
@@ -109,7 +108,6 @@ export const AssetCard: React.FC<AssetCardProps> = ({
     if (!isEditing) {
       // Sync fresh values from record
       setEditPrice(record.data.price || '');
-      setEditCurrency(record.data.currency || '');
       setEditTags(record.data.tags || '');
       setEditStatus(record.data.status || '');
       setEditPriority(record.data.priority || '');
@@ -144,7 +142,6 @@ export const AssetCard: React.FC<AssetCardProps> = ({
     try {
       await onUpdateAsset(assetId, {
         price: editPrice.trim(),
-        currency: editCurrency.trim(),
         tags: editTags.trim(),
         status: editStatus.trim(),
         priority: editPriority.trim(),
@@ -243,14 +240,11 @@ export const AssetCard: React.FC<AssetCardProps> = ({
                 </span>
               )}
 
-              {/* Prominent Price & Currency Badge */}
+              {/* Prominent Price Badge */}
               {record.data.price && (
                 <span className="text-xs font-bold px-2.5 py-0.5 rounded-full bg-emerald-950/80 text-emerald-400 border border-emerald-800/80 flex items-center gap-1 shadow-xs">
                   <DollarSign className="w-3 h-3 text-emerald-400 flex-shrink-0" />
-                  <span>
-                    {record.data.currency ? `${record.data.currency} ` : ''}
-                    {record.data.price}
-                  </span>
+                  <span>{record.data.price}</span>
                 </span>
               )}
 
@@ -419,7 +413,7 @@ export const AssetCard: React.FC<AssetCardProps> = ({
               </div>
 
               {/* Form Grid */}
-              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
                 {/* Price */}
                 <div>
                   <label className="block text-[11px] font-semibold uppercase tracking-wider text-slate-300 mb-1">
@@ -432,28 +426,6 @@ export const AssetCard: React.FC<AssetCardProps> = ({
                     placeholder="e.g. 190,000,000"
                     className="w-full px-3 py-2 bg-slate-950/90 border border-slate-700 focus:border-[#FF6400] rounded-xl text-white text-xs outline-none transition"
                   />
-                </div>
-
-                {/* Currency */}
-                <div>
-                  <label className="block text-[11px] font-semibold uppercase tracking-wider text-slate-300 mb-1">
-                    Currency
-                  </label>
-                  <input
-                    type="text"
-                    value={editCurrency}
-                    onChange={(e) => setEditCurrency(e.target.value)}
-                    placeholder="EUR, USD, GBP, ILS..."
-                    list={`currency-suggestions-${assetId}`}
-                    className="w-full px-3 py-2 bg-slate-950/90 border border-slate-700 focus:border-[#FF6400] rounded-xl text-white text-xs outline-none transition"
-                  />
-                  <datalist id={`currency-suggestions-${assetId}`}>
-                    <option value="EUR" />
-                    <option value="USD" />
-                    <option value="GBP" />
-                    <option value="ILS" />
-                    <option value="CHF" />
-                  </datalist>
                 </div>
 
                 {/* Status */}
