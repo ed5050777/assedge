@@ -21,7 +21,6 @@ import {
   Star,
   Tag,
   Pencil,
-  DollarSign,
   Save,
   Loader2,
   X,
@@ -33,7 +32,8 @@ import {
   detailDisplay,
   formatAssetDate,
   formatAssetDateOnly,
-  toInputDateValue
+  toInputDateValue,
+  stripCurrency
 } from '../lib/sheets';
 
 interface AssetCardProps {
@@ -68,7 +68,7 @@ export const AssetCard: React.FC<AssetCardProps> = ({
 
   // Edit Mode state
   const [isEditing, setIsEditing] = useState(false);
-  const [editPrice, setEditPrice] = useState(record.data.price || '');
+  const [editPrice, setEditPrice] = useState(stripCurrency(record.data.price));
   const [editTags, setEditTags] = useState(record.data.tags || '');
   const [editStatus, setEditStatus] = useState(record.data.status || '');
   const [editPriority, setEditPriority] = useState(record.data.priority || '');
@@ -107,7 +107,7 @@ export const AssetCard: React.FC<AssetCardProps> = ({
     e.stopPropagation();
     if (!isEditing) {
       // Sync fresh values from record
-      setEditPrice(record.data.price || '');
+      setEditPrice(stripCurrency(record.data.price));
       setEditTags(record.data.tags || '');
       setEditStatus(record.data.status || '');
       setEditPriority(record.data.priority || '');
@@ -240,11 +240,10 @@ export const AssetCard: React.FC<AssetCardProps> = ({
                 </span>
               )}
 
-              {/* Prominent Price Badge */}
-              {record.data.price && (
-                <span className="text-xs font-bold px-2.5 py-0.5 rounded-full bg-emerald-950/80 text-emerald-400 border border-emerald-800/80 flex items-center gap-1 shadow-xs">
-                  <DollarSign className="w-3 h-3 text-emerald-400 flex-shrink-0" />
-                  <span>{record.data.price}</span>
+              {/* Prominent Price Badge (No Currency) */}
+              {record.data.price && stripCurrency(record.data.price) && (
+                <span className="text-xs font-bold px-2.5 py-0.5 rounded-full bg-emerald-950/80 text-emerald-400 border border-emerald-800/80 shadow-xs">
+                  {stripCurrency(record.data.price)}
                 </span>
               )}
 

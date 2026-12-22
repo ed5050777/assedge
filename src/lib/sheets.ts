@@ -215,6 +215,16 @@ export const HIDDEN_DETAIL_FIELDS = new Set([
   'opener_text',
 ]);
 
+export function stripCurrency(raw: string | undefined | null): string {
+  if (!raw) return '';
+  return String(raw)
+    .replace(/^[\s$£€¥₹₽₪]+/, '')
+    .replace(/^(EUR|GBP|USD|ILS|CHF|CAD|AUD)\s*/i, '')
+    .replace(/\s*(EUR|GBP|USD|ILS|CHF|CAD|AUD)$/i, '')
+    .replace(/^[\s$£€¥₹₽₪]+/, '')
+    .trim();
+}
+
 export function detailDisplay(key: string, value: any): { label: string; value: string } {
   const labels: Record<string, string> = {
     created_at: 'Created at',
@@ -222,6 +232,12 @@ export function detailDisplay(key: string, value: any): { label: string; value: 
     modified_ts: 'Modified at',
     reminder_starts: 'Reminder starts',
   };
+  if (key === 'price') {
+    return {
+      label: 'Price',
+      value: stripCurrency(String(value ?? '')),
+    };
+  }
   const isDateOnly = key === 'reminder_time' || key === 'reminder_starts';
   return {
     label: labels[key] || key.replaceAll('_', ' '),
