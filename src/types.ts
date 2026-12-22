@@ -56,7 +56,7 @@ export interface AssetRecord {
   _modTime: number;
 }
 
-export type SortMode = 'modified' | 'name' | 'status' | 'type';
+export type SortMode = 'modified' | 'created' | 'name' | 'status' | 'type';
 
 export interface FilterState {
   search: string;

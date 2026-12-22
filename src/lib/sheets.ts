@@ -258,6 +258,8 @@ export function modifiedSortTime(value: any): number {
   if (/^\d{4,6}(?:\.\d+)?$/.test(raw) && Number(raw) >= 20000 && Number(raw) <= 100000) {
     return Date.UTC(1899, 11, 30) + Math.round((Number(raw) * 86400000) / 1000) * 1000;
   }
+  const parsedDirect = Date.parse(raw);
+  if (Number.isFinite(parsedDirect)) return parsedDirect;
   const local = raw.match(
     /^(\d{4})-(\d{1,2})-(\d{1,2})(?:[ T](\d{1,2}):(\d{2})(?::(\d{2})(?:\.\d+)?)?)?$/
   );
@@ -295,6 +297,12 @@ export function sortRecords(records: AssetRecord[], mode: SortMode = 'modified')
       const cmp = (a.data.type || '').localeCompare(b.data.type || '');
       if (cmp !== 0) return cmp;
       return byName(a, b) || b.row - a.row;
+    }
+    if (mode === 'created') {
+      const ta = modifiedSortTime(a.data.created_at);
+      const tb = modifiedSortTime(b.data.created_at);
+      if (ta !== tb) return tb - ta; // highest timestamp (newest created) first
+      return b.row - a.row;
     }
     // mode === 'modified' (Newest first)
     const ta = (typeof a._modTime === 'number' && a._modTime > 0) ? a._modTime : modifiedSortTime(a.data.modified_ts);

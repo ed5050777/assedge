@@ -299,6 +299,7 @@ export const SearchBar: React.FC<SearchBarProps> = ({
             className="w-full py-2 px-3 bg-slate-800/90 border border-slate-700 focus:border-[#FF6400] rounded-xl text-slate-200 outline-none cursor-pointer"
           >
             <option value="modified">Sort: Newest Modified</option>
+            <option value="created">Sort: Newest Created</option>
             <option value="name">Sort: Name (A–Z)</option>
             <option value="status">Sort: Status</option>
             <option value="type">Sort: Type</option>
