@@ -385,6 +385,8 @@ export default function App() {
         hasHermesToken={hasHermesToken}
         isLiveMode={isLiveMode}
         isLoading={isLoading}
+        statusMessage={statusMessage}
+        lastUpdated={lastUpdated}
         onRefresh={handleRefresh}
         onOpenSettings={() => setIsSettingsOpen(true)}
         onGoogleSignIn={handleGoogleSignIn}
@@ -447,19 +449,6 @@ export default function App() {
           filteredCount={filteredRecords.length}
           onResetFilters={handleResetFilters}
         />
-
-        {/* Status line */}
-        <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-slate-400 px-1">
-          <div className="flex items-center gap-2">
-            <span className="inline-block w-2 h-2 rounded-full bg-emerald-400" />
-            <span>{statusMessage}</span>
-          </div>
-          {lastUpdated && (
-            <span className="text-slate-500">
-              Updated {new Date(lastUpdated).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
-            </span>
-          )}
-        </div>
 
         {/* Asset Cards Grid */}
         {visibleRecords.length > 0 ? (

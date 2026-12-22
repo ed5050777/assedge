@@ -9,6 +9,8 @@ interface HeaderProps {
   hasHermesToken: boolean;
   isLiveMode: boolean;
   isLoading: boolean;
+  statusMessage?: string;
+  lastUpdated?: number | null;
   onRefresh: () => void;
   onOpenSettings: () => void;
   onGoogleSignIn: () => void;
@@ -21,6 +23,8 @@ export const Header: React.FC<HeaderProps> = ({
   hasHermesToken,
   isLiveMode,
   isLoading,
+  statusMessage,
+  lastUpdated,
   onRefresh,
   onOpenSettings,
   onGoogleSignIn,
@@ -57,14 +61,49 @@ export const Header: React.FC<HeaderProps> = ({
                 <h1 className="text-base sm:text-lg font-bold tracking-widest text-slate-200 uppercase">
                   ASSEDGE
                 </h1>
-                <span className={`hidden md:inline-flex items-center gap-1.5 text-[11px] font-semibold px-2.5 py-0.5 rounded-full border ${
-                  isLiveMode
-                    ? 'bg-emerald-950/70 text-emerald-400 border-emerald-800/80 shadow-xs'
-                    : 'bg-orange-950/40 text-orange-400 border-orange-800/60'
-                }`}>
-                  <Server className="w-3 h-3 text-emerald-400" />
-                  {isLiveMode ? 'PostgreSQL Live' : 'Demo Mode'}
+
+                {/* Compact badge for extra small screens */}
+                <span
+                  className={`sm:hidden inline-flex items-center gap-1 text-[10px] font-semibold px-2 py-0.5 rounded-full border ${
+                    isLiveMode
+                      ? 'bg-emerald-950/70 text-emerald-400 border-emerald-800/80 shadow-xs'
+                      : 'bg-orange-950/40 text-orange-400 border-orange-800/60'
+                  }`}
+                  title={statusMessage || (isLiveMode ? 'PostgreSQL Live Connected' : 'Demo Mode')}
+                >
+                  <Server className="w-2.5 h-2.5 text-emerald-400 flex-shrink-0" />
+                  <span>{isLiveMode ? 'Live' : 'Demo'}</span>
                 </span>
+
+                {/* PostgreSQL Live Box with assets loaded and updated timestamp */}
+                <div
+                  className={`hidden sm:inline-flex items-center gap-2 text-[11px] font-medium px-2.5 py-1 rounded-full border ${
+                    isLiveMode
+                      ? 'bg-emerald-950/70 text-emerald-400 border-emerald-800/80 shadow-xs'
+                      : 'bg-orange-950/40 text-orange-400 border-orange-800/60'
+                  }`}
+                >
+                  <div className="flex items-center gap-1.5 font-semibold flex-shrink-0">
+                    <Server className="w-3 h-3 text-emerald-400 flex-shrink-0" />
+                    <span>{isLiveMode ? 'PostgreSQL Live' : 'Demo Mode'}</span>
+                  </div>
+
+                  {statusMessage && (
+                    <>
+                      <span className="text-emerald-700/80 font-bold flex-shrink-0">•</span>
+                      <span className="text-emerald-300/90 whitespace-nowrap">{statusMessage}</span>
+                    </>
+                  )}
+
+                  {lastUpdated && (
+                    <>
+                      <span className="text-emerald-700/80 font-bold flex-shrink-0 hidden md:inline">•</span>
+                      <span className="text-emerald-400/80 whitespace-nowrap hidden md:inline">
+                        Updated {new Date(lastUpdated).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
+                      </span>
+                    </>
+                  )}
+                </div>
               </div>
             </div>
           </div>
