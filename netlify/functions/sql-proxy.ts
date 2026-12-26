@@ -32,6 +32,15 @@ export const handler = async (event: any) => {
       }
     }
 
+    // SECURITY: block PostgREST RPC endpoints (raw SQL execution) — only table/view paths allowed
+    if (subpath === '/rpc' || subpath.startsWith('/rpc/')) {
+      return {
+        statusCode: 403,
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ error: 'RPC endpoints are disabled' }),
+      };
+    }
+
     // Determine query string
     let queryString = event.rawQuery || '';
     if (!queryString && event.queryStringParameters) {
